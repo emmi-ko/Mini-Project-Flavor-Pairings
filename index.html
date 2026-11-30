@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seasoning Pairings</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #f8fafc;
+      color: #1e293b;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    .subtitle {
+      color: #475569;
+      margin-bottom: 24px;
+      font-size: 16px;
+    }
+    .tab-buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: #f1f5f9;
+    }
+    button.active {
+      background: #0f172a;
+      color: white;
+      border-color: #0f172a;
+    }
+    .chart-box {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+    .chart-desc {
+      color: #475569;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    iframe {
+      width: 100%;
+      height: 980px;
+      border: none;
+    }
+    .rec-section {
+      display: none;
+      max-width: 920px;
+      margin: 10px auto 20px auto;
+      text-align: left;
+    }
+    .selector-wrap {
+      max-width: 450px;
+      margin: 0 auto 28px auto;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      margin-top: 8px;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .grid-2x2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @media (max-width: 650px) {
+      .grid-2x2 {
+        grid-template-columns: 1fr;
+      }
+    }
+    .result-card {
+      background: #f8fafc;
+      padding: 20px 22px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .result-card h3 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      color: #0f172a;
+      font-size: 17px;
+    }
+    .method-note {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+    ol {
+      padding-left: 22px;
+      margin: 0;
+    }
+    li {
+      padding: 8px 0;
+      font-size: 15px;
+      border-bottom: 1px solid #e2e8f0;
+      text-transform: capitalize;
+    }
+    li:last-child {
+      border-bottom: none;
+    }
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    footer a {
+      color: #0f172a;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Seasoning pairing explorer</h1>
+  <p class="subtitle">Explore how well different seasonings work together based on molecular similarities or how often they appear together in recipes.</p>
+
+  <div class="tab-buttons">
+    <button id="btn-mol" class="active" onclick="showTab('mol')">
+      Molecular Flavor Pairings
+    </button>
+    <button id="btn-rec" onclick="showTab('rec')">
+      Recipe Flavor Pairings
+    </button>
+    <button id="btn-ing" onclick="showTab('ing')">
+      Seasoning Recommendations by Ingredient
+    </button>
+    <button id="btn-cuis" onclick="showTab('cuis')">
+      Seasoning Recommendations by Cuisine
+    </button>
+    <button id="btn-recipes" onclick="showTab('recipes')">
+      Recipe Finder
+    </button>
+  </div>
+
+  <div class="chart-box">
+    <!-- Tab 1 & 2: Chord Diagrams -->
+        <div id="chord-view">
+      <p id="chart-description" class="chart-desc" style="margin-bottom: 4px;">
+        Seasonings connected by a strand in the diagram share closer molecular similarities.
+      </p>
+      <p class="chart-desc">
+        Hover over or click the seasoning around the circle to get a clearer view of its connections.
+      </p>
+      <iframe id="chart-frame" src="seasoning_molecule_chord_diagram.html"></iframe>
+    </div>
+
+
+    <!-- Tab 3: Ingredient Recommender -->
+    <div id="recommender-view" class="rec-section">
+      <div class="selector-wrap">
+        <label for="food-select"><strong>Select a base food ingredient:</strong></label>
+        <select id="food-select"></select>
+      </div>
+
+      <div class="results-grid grid-2x2">
+        <div class="result-card">
+          <h3>Molecular Pairings</h3>
+          <p class="method-note">Top 10 seasonings based on shared molecules</p>
+          <ol id="mol-spice-list"></ol>
+        </div>
+
+        <div class="result-card">
+          <h3>Recipe Pairings</h3>
+          <p class="method-note">Top 10 seasonings based on how often they appear in recipes together</p>
+          <ol id="rec-spice-list"></ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Cuisine Recommender (Molecular & Recipe) -->
+    <div id="cuisine-view" class="rec-section">
+      <div class="selector-wrap">
+        <label for="cuisine-select"><strong>Select a regional cuisine:</strong></label>
+        <select id="cuisine-select"></select>
+      </div>
+
+      <div class="results-grid grid-2x2">
+        <div class="result-card">
+          <h3>Molecular Seasonings</h3>
+          <p class="method-note">Top 10 seasonings matching this cuisine's chemical profile</p>
+          <ol id="cuis-mol-spice-list"></ol>
+        </div>
+
+        <div class="result-card">
+          <h3>Recipe Seasonings</h3>
+          <p class="method-note">Top 10 seasonings used most in this cuisine's recipes</p>
+          <ol id="cuis-rec-spice-list"></ol>
+        </div>
+
+        <div class="result-card">
+          <h3>Molecular Base Ingredients</h3>
+          <p class="method-note">Top 10 base ingredients matching this cuisine's chemical profile</p>
+          <ol id="cuis-mol-food-list"></ol>
+        </div>
+
+        <div class="result-card">
+          <h3>Recipe Base Ingredients</h3>
+          <p class="method-note">Top 10 base ingredients used most in this cuisine's recipes</p>
+          <ol id="cuis-rec-food-list"></ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Recipe Finder -->
+    <div id="recipe-finder-view" class="rec-section">
+      <div class="selector-wrap">
+        <label for="rf-category"><strong>Search recipes by:</strong></label>
+        <select id="rf-category" style="margin-bottom: 14px;">
+          <option value="seasonings">Seasoning</option>
+          <option value="ingredients">Base Food Ingredient</option>
+        </select>
+
+        <label for="rf-item"><strong>Select item:</strong></label>
+        <select id="rf-item" style="margin-bottom: 14px;"></select>
+
+        <label for="rf-search"><strong>Filter by recipe name:</strong></label>
+        <input type="text" id="rf-search" placeholder="e.g., soup, curry, grilled, pasta..." />
+
+                <label for="rf-spice-mode" style="display: block; margin-top: 14px;">
+          <strong>Filter by seasoning (include or exclude multiple):</strong>
+        </label>
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          <select id="rf-spice-mode" style="flex: 1.1; margin-top: 0;">
+            <option value="include">Must include</option>
+            <option value="exclude">Must exclude</option>
+          </select>
+
+          <select id="rf-spice-select" style="flex: 1.4; margin-top: 0;"></select>
+
+          <button id="rf-add-spice-btn" type="button" style="padding: 0 16px; white-space: nowrap;">
+            + Add
+          </button>
+        </div>
+
+        <div id="rf-active-tags" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;"></div>
+
+      </div>
+
+
+      <p id="rf-count" class="chart-desc" style="text-align: center;"></p>
+      <div id="recipe-cards" class="results-grid grid-2x2"></div>
+
+      <div id="rf-pagination-wrap" style="display: none; justify-content: center; align-items: center; gap: 12px; margin-top: 24px; flex-wrap: wrap;">
+        <button id="rf-prev-btn" type="button">← Previous</button>
+        <span style="font-size: 14px; color: #334155; font-weight: 600;">
+          Page
+          <select id="rf-page-select" style="width: auto; padding: 6px 10px; margin: 0 4px; font-size: 14px;"></select>
+          of <span id="rf-total-pages">1</span>
+        </span>
+        <button id="rf-next-btn" type="button">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Data sourced from
+    <a href="https://cosylab.iiitd.edu.in/culinarydb/" target="_blank">CulinaryDB</a> and
+    <a href="https://cosylab.iiitd.edu.in/flavordb/" target="_blank">FlavorDB</a>,
+    available under the Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0) license.
+  </footer>
+
+  <script src="top_seasonings_per_ingredient_mol.js"></script>
+  <script src="top_seasonings_per_ingredient_rec.js"></script>
+  <script src="cuisine_recs.js"></script>
+  <script src="cuisine_recs_mol.js"></script>
+  <script src="recipes_by_item.js"></script>
+  <script>
+    const charts = {
+      mol: {
+        file: "seasoning_molecule_chord_diagram.html",
+        desc: "Seasonings connected by a strand in the diagram share closer molecular similarities. "
+      },
+      rec: {
+        file: "recipe_seasoning_chord_diagram.html",
+        desc: "Seasonings connected by a strand in the diagram are more often used in recipes together."
+      }
+    };
+
+    function showTab(type) {
+      document.getElementById("btn-mol").classList.toggle("active", type === "mol");
+      document.getElementById("btn-rec").classList.toggle("active", type === "rec");
+      document.getElementById("btn-ing").classList.toggle("active", type === "ing");
+      document.getElementById("btn-cuis").classList.toggle("active", type === "cuis");
+      document.getElementById("btn-recipes").classList.toggle("active", type === "recipes");
+
+      document.getElementById("chord-view").style.display = (type === "mol" || type === "rec") ? "block" : "none";
+      document.getElementById("recommender-view").style.display = (type === "ing") ? "block" : "none";
+      document.getElementById("cuisine-view").style.display = (type === "cuis") ? "block" : "none";
+      document.getElementById("recipe-finder-view").style.display = (type === "recipes") ? "block" : "none";
+
+      if (type === "mol" || type === "rec") {
+        document.getElementById("chart-frame").src = charts[type].file;
+        document.getElementById("chart-description").textContent = charts[type].desc;
+      }
+    }
+
+    // --- Tab 3: Ingredient Recommender ---
+    const safeFoodMol = (typeof foodDataMol !== "undefined") ? foodDataMol : {};
+    const safeFoodRec = (typeof foodData !== "undefined") ? foodData : {};
+    const allFoods = Array.from(
+      new Set([...Object.keys(safeFoodMol), ...Object.keys(safeFoodRec)])
+    ).sort();
+
+    const foodSelect = document.getElementById("food-select");
+    allFoods.forEach(food => {
+      const option = document.createElement("option");
+      option.value = food;
+      option.textContent = food.charAt(0).toUpperCase() + food.slice(1);
+      foodSelect.appendChild(option);
+    });
+
+    if (allFoods.includes("salmon")) foodSelect.value = "salmon";
+    renderBothFoodLists(foodSelect.value);
+    foodSelect.addEventListener("change", (e) => renderBothFoodLists(e.target.value));
+
+    function renderBothFoodLists(food) {
+      const molSpices = safeFoodMol[food] || [];
+      const recSpices = safeFoodRec[food] || [];
+
+      document.getElementById("mol-spice-list").innerHTML = molSpices.length
+        ? molSpices.map(s => `<li>${s}</li>`).join("")
+        : "<li>No molecular data available for this ingredient.</li>";
+
+      document.getElementById("rec-spice-list").innerHTML = recSpices.length
+        ? recSpices.map(s => `<li>${s}</li>`).join("")
+        : "<li>No recipe data available for this ingredient.</li>";
+    }
+
+    // --- Tab 4: Cuisine Recommender ---
+    const safeCuisRec = (typeof cuisineData !== "undefined") ? cuisineData : {};
+    const safeCuisMol = (typeof cuisineDataMol !== "undefined") ? cuisineDataMol : {};
+    const allCuisines = Array.from(
+      new Set([...Object.keys(safeCuisRec), ...Object.keys(safeCuisMol)])
+    ).sort();
+
+    const cuisineSelect = document.getElementById("cuisine-select");
+    allCuisines.forEach(cuis => {
+      const option = document.createElement("option");
+      option.value = cuis;
+      option.textContent = cuis;
+      cuisineSelect.appendChild(option);
+    });
+
+    if (allCuisines.includes("Japan")) cuisineSelect.value = "Japan";
+    renderCuisineLists(cuisineSelect.value);
+    cuisineSelect.addEventListener("change", (e) => renderCuisineLists(e.target.value));
+
+    function renderCuisineLists(cuis) {
+      const molInfo = safeCuisMol[cuis] || { spices: [], ingredients: [] };
+      const recInfo = safeCuisRec[cuis] || { spices: [], ingredients: [] };
+
+      document.getElementById("cuis-mol-spice-list").innerHTML = molInfo.spices.length
+        ? molInfo.spices.map(s => `<li>${s}</li>`).join("")
+        : "<li>No molecular data available.</li>";
+
+      document.getElementById("cuis-rec-spice-list").innerHTML = recInfo.spices.length
+        ? recInfo.spices.map(s => `<li>${s}</li>`).join("")
+        : "<li>No recipe data available.</li>";
+
+      document.getElementById("cuis-mol-food-list").innerHTML = molInfo.ingredients.length
+        ? molInfo.ingredients.map(i => `<li>${i}</li>`).join("")
+        : "<li>No molecular data available.</li>";
+
+      document.getElementById("cuis-rec-food-list").innerHTML = recInfo.ingredients.length
+        ? recInfo.ingredients.map(i => `<li>${i}</li>`).join("")
+        : "<li>No recipe data available.</li>";
+    }
+
+        // --- Tab 5: Recipe Finder (Name Search + Multi-Spice Include/Exclude + Pagination) ---
+    const safeRecipeFinder = (typeof recipeFinderData !== "undefined")
+      ? recipeFinderData
+      : { recipes: {}, seasonings: {}, ingredients: {} };
+
+    const rfCatSelect = document.getElementById("rf-category");
+    const rfItemSelect = document.getElementById("rf-item");
+    const rfSearchInput = document.getElementById("rf-search");
+    const rfSpiceMode = document.getElementById("rf-spice-mode");
+    const rfSpiceSelect = document.getElementById("rf-spice-select");
+    const rfAddSpiceBtn = document.getElementById("rf-add-spice-btn");
+    const rfActiveTags = document.getElementById("rf-active-tags");
+    const rfPaginationWrap = document.getElementById("rf-pagination-wrap");
+    const rfPrevBtn = document.getElementById("rf-prev-btn");
+    const rfNextBtn = document.getElementById("rf-next-btn");
+    const rfPageSelect = document.getElementById("rf-page-select");
+    const rfTotalPagesSpan = document.getElementById("rf-total-pages");
+
+    const PAGE_SIZE = 30;
+    let currentPage = 1;
+    const includedSpices = new Set();
+    const excludedSpices = new Set();
+
+    // Populate the spice dropdown
+    const allSeasonings = Object.keys(safeRecipeFinder.seasonings || {}).sort();
+    allSeasonings.forEach(sp => {
+      const opt = document.createElement("option");
+      opt.value = sp;
+      opt.textContent = sp.charAt(0).toUpperCase() + sp.slice(1);
+      rfSpiceSelect.appendChild(opt);
+    });
+    if (allSeasonings.includes("garlic")) rfSpiceSelect.value = "garlic";
+
+    function renderFilterTags() {
+      const tags = [];
+
+      includedSpices.forEach(sp => {
+        tags.push(`
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #dcfce7; color: #166534; border: 1px solid #86efac; text-transform: capitalize;">
+            + ${sp}
+            <span onclick="removeSpiceFilter('include', '${sp.replace(/'/g, "\\'")}')" style="cursor: pointer; font-weight: 700; margin-left: 2px;">×</span>
+          </span>
+        `);
+      });
+
+      excludedSpices.forEach(sp => {
+        tags.push(`
+          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; text-transform: capitalize;">
+            − ${sp}
+            <span onclick="removeSpiceFilter('exclude', '${sp.replace(/'/g, "\\'")}')" style="cursor: pointer; font-weight: 700; margin-left: 2px;">×</span>
+          </span>
+        `);
+      });
+
+      rfActiveTags.innerHTML = tags.join("");
+    }
+
+    window.removeSpiceFilter = function(mode, spice) {
+      if (mode === "include") includedSpices.delete(spice);
+      if (mode === "exclude") excludedSpices.delete(spice);
+      currentPage = 1;
+      renderFilterTags();
+      renderRecipeCards();
+    };
+
+    rfAddSpiceBtn.addEventListener("click", () => {
+      const mode = rfSpiceMode.value;
+      const spice = rfSpiceSelect.value;
+      if (!spice) return;
+
+      if (mode === "include") {
+        excludedSpices.delete(spice);
+        includedSpices.add(spice);
+      } else {
+        includedSpices.delete(spice);
+        excludedSpices.add(spice);
+      }
+
+      currentPage = 1;
+      renderFilterTags();
+      renderRecipeCards();
+    });
+
+    function populateRecipeItems() {
+      const cat = rfCatSelect.value;
+      const dataset = safeRecipeFinder[cat] || {};
+      const items = Object.keys(dataset).sort();
+
+      rfItemSelect.innerHTML = "";
+      items.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item.charAt(0).toUpperCase() + item.slice(1);
+        rfItemSelect.appendChild(opt);
+      });
+
+      if (cat === "seasonings" && items.includes("basil")) rfItemSelect.value = "basil";
+      if (cat === "ingredients" && items.includes("salmon")) rfItemSelect.value = "salmon";
+      rfSearchInput.value = "";
+      currentPage = 1;
+      renderRecipeCards();
+    }
+
+    function renderRecipeCards(scrollToTop = false) {
+      const cat = rfCatSelect.value;
+      const item = rfItemSelect.value;
+      const query = rfSearchInput.value.trim().toLowerCase();
+
+      const rids = (safeRecipeFinder[cat] && safeRecipeFinder[cat][item]) || [];
+      const allRecipes = safeRecipeFinder.recipes || {};
+
+      // Pre-build fast Sets for all active include & exclude spices
+      const includeSets = Array.from(includedSpices).map(
+        sp => new Set(safeRecipeFinder.seasonings[sp] || [])
+      );
+      const excludeSets = Array.from(excludedSpices).map(
+        sp => new Set(safeRecipeFinder.seasonings[sp] || [])
+      );
+
+      const matched = [];
+      for (let i = 0; i < rids.length; i++) {
+        const rid = rids[i];
+        const r = allRecipes[rid];
+        if (!r) continue;
+
+        if (query && !r.t.toLowerCase().includes(query)) continue;
+
+        // Must contain EVERY included spice
+        let passesInclude = true;
+        for (let j = 0; j < includeSets.length; j++) {
+          if (!includeSets[j].has(rid)) {
+            passesInclude = false;
+            break;
+          }
+        }
+        if (!passesInclude) continue;
+
+        // Must NOT contain ANY excluded spice
+        let passesExclude = true;
+        for (let j = 0; j < excludeSets.length; j++) {
+          if (excludeSets[j].has(rid)) {
+            passesExclude = false;
+            break;
+          }
+        }
+        if (!passesExclude) continue;
+
+        matched.push(r);
+      }
+
+      const container = document.getElementById("recipe-cards");
+      const countLabel = document.getElementById("rf-count");
+
+      if (!matched.length) {
+        countLabel.textContent = "0 matching recipes found.";
+        container.innerHTML = "";
+        rfPaginationWrap.style.display = "none";
+        return;
+      }
+
+      const totalPages = Math.ceil(matched.length / PAGE_SIZE);
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const endIdx = Math.min(startIdx + PAGE_SIZE, matched.length);
+      const shown = matched.slice(startIdx, endIdx);
+
+      countLabel.textContent = `Showing ${startIdx + 1}–${endIdx} of ${matched.length.toLocaleString()} matching recipes`;
+
+      container.innerHTML = shown.map(r => `
+        <div class="result-card">
+          <h3>${r.t}</h3>
+          <p class="method-note" style="margin-bottom: 6px;">
+            <strong>Cuisine:</strong> ${r.c} &nbsp;|&nbsp; <strong>Source:</strong> ${r.s || "Unknown"}
+          </p>
+          <p style="font-size: 13px; color: #334155; margin: 0;">
+            <strong>Key Ingredients:</strong> ${r.i.join(", ")}
+          </p>
+        </div>
+      `).join("");
+
+      if (totalPages > 1) {
+        rfPaginationWrap.style.display = "flex";
+        rfTotalPagesSpan.textContent = totalPages.toLocaleString();
+        rfPrevBtn.disabled = (currentPage === 1);
+        rfNextBtn.disabled = (currentPage === totalPages);
+        rfPrevBtn.style.opacity = (currentPage === 1) ? "0.45" : "1";
+        rfNextBtn.style.opacity = (currentPage === totalPages) ? "0.45" : "1";
+
+        rfPageSelect.innerHTML = "";
+        for (let p = 1; p <= totalPages; p++) {
+          const opt = document.createElement("option");
+          opt.value = p;
+          opt.textContent = p;
+          rfPageSelect.appendChild(opt);
+        }
+        rfPageSelect.value = currentPage;
+      } else {
+        rfPaginationWrap.style.display = "none";
+      }
+
+      if (scrollToTop) {
+        document.getElementById("recipe-finder-view").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
+    rfCatSelect.addEventListener("change", populateRecipeItems);
+    rfItemSelect.addEventListener("change", () => {
+      currentPage = 1;
+      renderRecipeCards();
+    });
+    rfSearchInput.addEventListener("input", () => {
+      currentPage = 1;
+      renderRecipeCards();
+    });
+    rfPrevBtn.addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderRecipeCards(true);
+      }
+    });
+    rfNextBtn.addEventListener("click", () => {
+      currentPage++;
+      renderRecipeCards(true);
+    });
+    rfPageSelect.addEventListener("change", (e) => {
+      currentPage = Number(e.target.value);
+      renderRecipeCards(true);
+    });
+
+    populateRecipeItems();
+
+
+  </script>
+
+</body>
+</html>
